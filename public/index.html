@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>競プロ ライブラリ</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#FFFFFF; --ink:#222222; --sub:#767676; --line:#DDDDDD; --fill:#F2F2F2; --fill-2:#E4E4E4; --fill-3:#D4D4D4;
+  --accent:#66CCFF; --accent-2:#4DBEF7; --on-accent:#111111;
+  --code-bg:#111111; --code-ink:#EEEEEE; --code-sub:#999999; --code-accent:#CCEEFF;
+  --font:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+  --mono:"Cascadia Mono",Consolas,Menlo,"Hiragino Kaku Gothic ProN",Meiryo,monospace;
+  --pad:24px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--font);display:grid;grid-template-columns:256px minmax(0,1fr)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 一覧 */
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:14px 0 24px}
+.side h1{margin:0;padding:0 16px;font-size:16px;line-height:1.5}
+.side h2{margin:14px 0 2px;padding:0 16px;font-size:13px;line-height:1.5;color:var(--sub);font-weight:400}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:block;padding:3px 16px;font-size:14px;line-height:1.6;color:var(--ink);text-decoration:none}
+.side a:hover{background:var(--fill)}
+.side a[aria-current]{background:var(--accent);color:var(--on-accent)}
+
+/* 中身 */
+section+section{border-top:1px solid var(--line)}
+section>header{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:8px var(--pad);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+section h2{margin:0;font-size:18px;line-height:1.5;flex:1 1 auto}
+.btns{display:flex;gap:6px}
+.btn{min-height:36px;min-width:9em;padding:6px 16px;border:0;background:var(--fill-2);color:var(--ink);font:700 14px/1.4 var(--font);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--fill-3)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-2)}
+.text{padding:10px var(--pad) 0;max-width:60em}
+.text p{margin:0 0 6px;overflow-wrap:anywhere}
+.sub{color:var(--sub);font-size:14px}
+section h3{margin:0;padding:8px var(--pad) 4px;font-size:13px;line-height:1.5}
+section h3 span{margin-left:12px;font-weight:400;color:var(--sub)}
+pre{margin:0;padding:12px var(--pad);background:var(--code-bg);color:var(--code-ink);font:13px/1.55 var(--mono);overflow-x:auto;tab-size:4}
+pre::selection,pre *::selection{background:var(--code-accent);color:#111111}
+pre:focus-visible{outline-color:var(--code-accent);outline-offset:-2px}
+code{font:inherit}
+pre b{font-weight:400;color:var(--code-accent)}
+pre i{font-style:normal;color:var(--code-sub)}
+.live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (max-width:767px){
+  :root{--pad:16px}
+  body{display:block}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 0}
+  .side h2{margin-top:8px}
+  .side ul{display:flex;flex-wrap:wrap;padding:0 8px}
+  .side a{padding:6px 8px}
+  .side a[aria-current]{background:none;color:var(--ink)}
+  .btn{min-height:40px}
+}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="一覧">
+<h1>競プロ ライブラリ</h1>
+<h2>共通</h2><ul><li><a href="#template">ひな形</a></li><li><a href="#i128">i128</a></li></ul>
+<h2>class</h2><ul><li><a href="#rational">Rational</a></li><li><a href="#gauss-integer">GaussInteger</a></li><li><a href="#matrix">Matrix</a></li><li><a href="#binom-sum">BinomSum</a></li><li><a href="#bit">BIT</a></li></ul>
+<h2>整数・mod</h2><ul><li><a href="#mod-pow">mod_pow</a></li><li><a href="#pow-mod-matrix">pow_mod（整数・行列）</a></li><li><a href="#pow-mod-gauss">pow_mod（GaussInteger）</a></li><li><a href="#mod-plus">mod_plus</a></li><li><a href="#floor-div">floor_div / ceil_div</a></li><li><a href="#floor-sum">floor_sum</a></li></ul>
+<h2>列</h2><ul><li><a href="#inversion-number">inversion_number</a></li><li><a href="#mex">mex</a></li></ul>
+<h2>グラフ</h2><ul><li><a href="#graph">edge / Graph</a></li><li><a href="#diameter">Diameter</a></li><li><a href="#dijkstra">Dijkstra</a></li></ul>
+<h2>幾何</h2><ul><li><a href="#convex-hull">convex_hull</a></li></ul>
+<h2>文字列・書き方</h2><ul><li><a href="#pw">*pw*</a></li><li><a href="#split">split</a></li><li><a href="#to-sec">toSec / toHMS</a></li></ul>
+</nav>
+<main>
+<section id="template" data-need="">
+<header><h2>ひな形</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>ファイルの先頭に置く。ほかのコードは、これがある前提で書いてある。</p></div>
+
+<h3>コード<span>4行　tenkei/001.cpp</span></h3>
+<pre><code><b>#include</b> &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+<b>using</b> <b>ll</b> = <b>long</b> <b>long</b>;
+<b>#define</b> ALL(a) (a).begin(), (a).end()</code></pre>
+</section>
+<section id="i128" data-need="">
+<header><h2>i128</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>__int128 を i128 と書けるようにし、cout で出力できるようにする。cin での入力はできない。</p></div>
+<h3>使い方</h3>
+<pre><b>i128</b> x = (<b>i128</b>)1000000000000 * 1000000000000;
+cout &lt;&lt; x &lt;&lt; endl; <i>// 1000000000000000000000000</i></pre>
+<h3>コード<span>18行　479G.cpp</span></h3>
+<pre><code><b>using</b> <b>i128</b> = __int128;
+
+<i>// __int128 の出力 (cout は __int128 を直接出せない)</i>
+std::ostream &amp;<b>operator</b>&lt;&lt;(std::ostream &amp;os, <b>i128</b> x) {
+    <b>if</b> (x == 0)
+        <b>return</b> os &lt;&lt; '0';
+    std::<b>string</b> s;
+    <b>bool</b> neg = x &lt; 0;
+    <b>while</b> (x != 0) {
+        <b>int</b> d = (<b>int</b>)(x % 10);
+        s += (<b>char</b>)('0' + (d &lt; 0 ? -d : d));
+        x /= 10;
+    }
+    <b>if</b> (neg)
+        s += '-';
+    std::reverse(s.begin(), s.end());
+    <b>return</b> os &lt;&lt; s;
+}</code></pre>
+</section>
+<section id="rational" data-need="i128">
+<header><h2>Rational</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button><button class="btn" type="button" data-copy="all">i128 ごとコピー</button></div></header>
+<div class="text"><p>有理数。つねに約分した形で持つ。四則演算、比較、abs、min、出力ができる。</p><p>比較では分子と分母を掛け合わせるので、Rational&lt;ll&gt; だと約 3×10^9 を超える値であふれる。大きい値は Rational&lt;i128&gt; にする。</p></div>
+<h3>使い方</h3>
+<pre><b>using</b> Q = Rational&lt;<b>i128</b>&gt;;
+Q a(1, 2), b(1, 3);
+cout &lt;&lt; a + b &lt;&lt; endl;           <i>// 5/6</i>
+cout &lt;&lt; a / b &lt;&lt; endl;           <i>// 3/2</i>
+cout &lt;&lt; (a &gt; b) &lt;&lt; endl;         <i>// 1</i>
+cout &lt;&lt; min(a, b).den() &lt;&lt; endl; <i>// 3</i></pre>
+<h3>コード<span>122行　479G.cpp</span></h3>
+<pre><code><b>template</b> &lt;<b>class</b> T = <b>long</b> <b>long</b>&gt; <b>class</b> Rational {
+    <i>// -std=c++20 では is_integral_v&lt;__int128&gt; が false なので個別に許可</i>
+    <b>static_assert</b>((std::is_integral_v&lt;T&gt; &amp;&amp; std::is_signed_v&lt;T&gt;) ||
+                      std::is_same_v&lt;T, <b>i128</b>&gt;,
+                  "T は符号付き整数型");
+
+    <i>// std::gcd は __int128 非対応のことがあるので自前</i>
+    <b>static</b> T gcd_(T a, T b) {
+        <b>if</b> (a &lt; 0)
+            a = -a;
+        <b>if</b> (b &lt; 0)
+            b = -b;
+        <b>while</b> (b != 0) {
+            T t = a % b;
+            a = b;
+            b = t;
+        }
+        <b>return</b> a;
+    }
+
+    T num_ = 0; <i>// 分子 (符号はここに持たせる)</i>
+    T den_ = 1; <i>// 分母 (常に正)</i>
+
+    <b>void</b> normalize() {
+        <b>if</b> (den_ == 0)
+            <b>throw</b> std::domain_error("denominator is zero");
+        <b>if</b> (den_ &lt; 0) {
+            num_ = -num_;
+            den_ = -den_;
+        }
+        T g = gcd_(num_, den_);
+        <b>if</b> (g &gt; 1) {
+            num_ /= g;
+            den_ /= g;
+        }
+    }
+
+  <b>public</b>:
+    <b>constexpr</b> Rational() = <b>default</b>;
+    Rational(T n) : num_(n), den_(1) {} <i>// 整数からの暗黙変換</i>
+    Rational(T n, T d) : num_(n), den_(d) { normalize(); }
+
+    T num() <b>const</b> { <b>return</b> num_; }
+    T den() <b>const</b> { <b>return</b> den_; }
+
+    <b>explicit</b> <b>operator</b> <b>double</b>() <b>const</b> {
+        <b>return</b> <b>static_cast</b>&lt;<b>double</b>&gt;(num_) / <b>static_cast</b>&lt;<b>double</b>&gt;(den_);
+    }
+
+    <i>// 単項演算</i>
+    Rational <b>operator</b>+() <b>const</b> { <b>return</b> *<b>this</b>; }
+    Rational <b>operator</b>-() <b>const</b> {
+        Rational r;
+        r.num_ = -num_;
+        r.den_ = den_;
+        <b>return</b> r;
+    }
+
+    <i>// 複合代入 (途中で約分してオーバーフローしにくくする)</i>
+    Rational &amp;<b>operator</b>+=(<b>const</b> Rational &amp;o) {
+        T g = gcd_(den_, o.den_);
+        num_ = num_ * (o.den_ / g) + o.num_ * (den_ / g);
+        den_ = den_ / g * o.den_;
+        normalize();
+        <b>return</b> *<b>this</b>;
+    }
+    Rational &amp;<b>operator</b>-=(<b>const</b> Rational &amp;o) { <b>return</b> *<b>this</b> += -o; }
+
+    Rational &amp;<b>operator</b>*=(<b>const</b> Rational &amp;o) {
+        T g1 = gcd_(num_, o.den_);
+        T g2 = gcd_(o.num_, den_);
+        <b>if</b> (g1 == 0)
+            g1 = 1;
+        <b>if</b> (g2 == 0)
+            g2 = 1;
+        num_ = (num_ / g1) * (o.num_ / g2);
+        den_ = (den_ / g2) * (o.den_ / g1);
+        normalize();
+        <b>return</b> *<b>this</b>;
+    }
+    Rational &amp;<b>operator</b>/=(<b>const</b> Rational &amp;o) {
+        <b>if</b> (o.num_ == 0)
+            <b>throw</b> std::domain_error("division by zero");
+        Rational inv;
+        inv.num_ = o.den_;
+        inv.den_ = o.num_;
+        <b>if</b> (inv.den_ &lt; 0) {
+            inv.num_ = -inv.num_;
+            inv.den_ = -inv.den_;
+        }
+        <b>return</b> *<b>this</b> *= inv;
+    }
+
+    <i>// 二項演算 (hidden friend: 左辺が整数でも動く)</i>
+    <b>friend</b> Rational <b>operator</b>+(Rational a, <b>const</b> Rational &amp;b) { <b>return</b> a += b; }
+    <b>friend</b> Rational <b>operator</b>-(Rational a, <b>const</b> Rational &amp;b) { <b>return</b> a -= b; }
+    <b>friend</b> Rational <b>operator</b>*(Rational a, <b>const</b> Rational &amp;b) { <b>return</b> a *= b; }
+    <b>friend</b> Rational <b>operator</b>/(Rational a, <b>const</b> Rational &amp;b) { <b>return</b> a /= b; }
+
+    <i>// 比較 (正規化済みなので == はメンバ比較でよい)</i>
+    <b>friend</b> <b>bool</b> <b>operator</b>==(<b>const</b> Rational &amp;, <b>const</b> Rational &amp;) = <b>default</b>;
+    <b>friend</b> std::strong_ordering <b>operator</b>&lt;=&gt;(<b>const</b> Rational &amp;a,
+                                            <b>const</b> Rational &amp;b) {
+        <i>// 分母は正なので a/b &lt; c/d  &lt;=&gt;  a*d &lt; c*b</i>
+        <b>return</b> a.num_ * b.den_ &lt;=&gt; b.num_ * a.den_;
+    }
+
+    <b>friend</b> std::ostream &amp;<b>operator</b>&lt;&lt;(std::ostream &amp;os, <b>const</b> Rational &amp;r) {
+        os &lt;&lt; r.num_;
+        <b>if</b> (r.den_ != 1)
+            os &lt;&lt; '/' &lt;&lt; r.den_;
+        <b>return</b> os;
+    }
+};
+
+<b>template</b> &lt;<b>class</b> T&gt; Rational&lt;T&gt; abs(<b>const</b> Rational&lt;T&gt; &amp;r) {
+    <b>return</b> r &lt; Rational&lt;T&gt;(0) ? -r : r;
+}
+
+<b>template</b> &lt;<b>class</b> T&gt; Rational&lt;T&gt; min(<b>const</b> Rational&lt;T&gt; &amp;r, <b>const</b> Rational&lt;T&gt; &amp;s) {
+    <b>return</b> r &lt; s ? r : s;
+}</code></pre>
+</section>
+<section id="gauss-integer" data-need="">
+<header><h2>GaussInteger</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>ガウス整数 a+bi。足し算、引き算、掛け算、余り、gcd、norm（ノルム）、conj（共役）、出力ができる。</p><p>a % b は、ノルムが b のノルムの半分以下になる余り。実部や虚部が負になることもある。</p><p class="sub">元のコードから変えたところ：出力で、虚部が 1 のときに虚部が消え、0 や負のときに「3+0i」「3+-2i」となっていたのを直した。</p></div>
+<h3>使い方</h3>
+<pre><b>using</b> Zi = GaussInteger&lt;<b>ll</b>&gt;;
+Zi a(7, 11), b(5, 3);
+cout &lt;&lt; a * b &lt;&lt; endl;     <i>// 2+76i</i>
+cout &lt;&lt; a % b &lt;&lt; endl;     <i>// 0</i>
+cout &lt;&lt; gcd(a, b) &lt;&lt; endl; <i>// 5+3i</i>
+cout &lt;&lt; b.norm() &lt;&lt; endl;  <i>// 34</i></pre>
+<h3>コード<span>109行　高難易度/444G.cpp</span></h3>
+<pre><code><b>template</b> &lt;<b>class</b> T = <b>ll</b>&gt;
+<b>class</b> GaussInteger {
+
+    T re_ = 0; <i>// 実部</i>
+    T im_ = 0; <i>// 虚部</i>
+
+  <b>public</b>:
+    <b>constexpr</b> GaussInteger() = <b>default</b>;
+    GaussInteger(T n) : re_(n), im_(0) {} <i>// 整数からの暗黙変換</i>
+    GaussInteger(T n, T d) : re_(n), im_(d) {}
+
+    T re() <b>const</b> { <b>return</b> re_; }
+    T im() <b>const</b> { <b>return</b> im_; }
+
+    T norm() <b>const</b> { <b>return</b> re_ * re_ + im_ * im_; }
+    GaussInteger conj() <b>const</b> { <b>return</b> GaussInteger(re_, -im_); }
+
+    <i>// 単数倍 (±1, ±i) して 実部 &gt; 0, 虚部 &gt;= 0 の形にそろえる (0 はそのまま)</i>
+    GaussInteger &amp;normalize() {
+        <b>if</b> (re_ == 0 &amp;&amp; im_ == 0)
+            <b>return</b> *<b>this</b>;
+        <b>while</b> (!(re_ &gt; 0 &amp;&amp; im_ &gt;= 0)) { <i>// i 倍: (re, im) -&gt; (-im, re)</i>
+            T t = re_;
+            re_ = -im_;
+            im_ = t;
+        }
+        <b>return</b> *<b>this</b>;
+    }
+
+    <i>// 単項演算</i>
+    GaussInteger <b>operator</b>+() <b>const</b> { <b>return</b> *<b>this</b>; }
+    GaussInteger <b>operator</b>-() <b>const</b> {
+        GaussInteger r;
+        r.re_ = -re_;
+        r.im_ = -im_;
+        <b>return</b> r;
+    }
+
+    <i>// 複合代入</i>
+    GaussInteger &amp;<b>operator</b>+=(<b>const</b> GaussInteger &amp;o) {
+        re_ = re_ + o.re_;
+        im_ = im_ + o.im_;
+        <b>return</b> *<b>this</b>;
+    }
+    GaussInteger &amp;<b>operator</b>-=(<b>const</b> GaussInteger &amp;o) { <b>return</b> *<b>this</b> += -o; }
+
+    GaussInteger &amp;<b>operator</b>*=(<b>const</b> GaussInteger &amp;o) { <i>//(re+i im_)(o.re + i o.im_)</i>
+        T r = re_ * o.re_ - im_ * o.im_;
+        T i = im_ * o.re_ + re_ * o.im_;
+        re_ = r;
+        im_ = i;
+        <b>return</b> *<b>this</b>;
+    }
+
+    <i>// ノルムに関する剰余: a = q*b + r, norm(r) &lt;= norm(b)/2 &lt; norm(b)</i>
+    <i>// q = a / b = a * conj(b) / norm(b) の実部・虚部をそれぞれ最も近い整数に丸める</i>
+    GaussInteger &amp;<b>operator</b>%=(<b>const</b> GaussInteger &amp;o) {
+        T n = o.norm();                  <i>// &gt; 0 (o != 0 を仮定)</i>
+        T x = re_ * o.re_ + im_ * o.im_; <i>// Re(a * conj(b))</i>
+        T y = im_ * o.re_ - re_ * o.im_; <i>// Im(a * conj(b))</i>
+        T qr = round_div(x, n);
+        T qi = round_div(y, n);
+        <i>// r = a - q*b</i>
+        T rr = re_ - (qr * o.re_ - qi * o.im_);
+        T ri = im_ - (qr * o.im_ + qi * o.re_);
+        re_ = rr;
+        im_ = ri;
+        <b>return</b> *<b>this</b>;
+    }
+
+  <b>private</b>:
+    <i>// x / n を最も近い整数に丸める (n &gt; 0, x は負でも可)</i>
+    <b>static</b> T round_div(T x, T n) {
+        T num = 2 * x + n, den = 2 * n; <i>// floor((2x + n) / 2n)</i>
+        T q = num / den;
+        <b>if</b> (num % den != 0 &amp;&amp; num &lt; 0)
+            --q; <i>// 切り捨て除算を floor に補正</i>
+        <b>return</b> q;
+    }
+
+  <b>public</b>:
+    <i>// 二項演算 (hidim friend: 左辺が整数でも動く)</i>
+    <b>friend</b> GaussInteger <b>operator</b>+(GaussInteger a, <b>const</b> GaussInteger &amp;b) { <b>return</b> a += b; }
+    <b>friend</b> GaussInteger <b>operator</b>-(GaussInteger a, <b>const</b> GaussInteger &amp;b) { <b>return</b> a -= b; }
+    <b>friend</b> GaussInteger <b>operator</b>*(GaussInteger a, <b>const</b> GaussInteger &amp;b) { <b>return</b> a *= b; }
+    <b>friend</b> GaussInteger <b>operator</b>%(GaussInteger a, <b>const</b> GaussInteger &amp;b) { <b>return</b> a %= b; }
+    <b>friend</b> <b>bool</b> <b>operator</b>==(<b>const</b> GaussInteger &amp;a, <b>const</b> GaussInteger &amp;b) {
+        <b>return</b> (a.re() == b.re() &amp;&amp; a.im() == b.im());
+    };
+    <b>friend</b> <b>bool</b> <b>operator</b>&lt;(<b>const</b> GaussInteger &amp;a, <b>const</b> GaussInteger &amp;b) {
+        <b>return</b> a.re_ != b.re_ ? a.re_ &lt; b.re_ : a.im_ &lt; b.im_;
+    }
+
+    <i>// ユークリッドの互除法 (norm(a % b) &lt; norm(b) なので停止する)</i>
+    <i>// 結果は normalize() して返す (実部 &gt; 0, 虚部 &gt;= 0 で一意に定まる)</i>
+    <b>friend</b> GaussInteger gcd(GaussInteger a, GaussInteger b) {
+        <b>while</b> (b.norm() != 0) {
+            a %= b;
+            swap(a, b);
+        }
+        <b>return</b> a.normalize();
+    }
+    <b>friend</b> std::ostream &amp;<b>operator</b>&lt;&lt;(std::ostream &amp;os, <b>const</b> GaussInteger &amp;r) {
+        os &lt;&lt; r.re_;
+        <b>if</b> (r.im_ != 0)
+            os &lt;&lt; (r.im_ &gt; 0 ? "+" : "") &lt;&lt; r.im_ &lt;&lt; "i";
+        <b>return</b> os;
+    }
+};</code></pre>
+</section>
+<section id="matrix" data-need="">
+<header><h2>Matrix</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>行列。足し算、引き算、掛け算、定数倍、各成分の余り、transpose（転置）、trace、determinant（行列式）、inverse（逆行列）、出力ができる。</p><p>determinant と inverse は Matrix&lt;double&gt; で使う。整数のままだと割り算が切り捨てられて、正しい値にならない。</p></div>
+<h3>使い方</h3>
+<pre>Matrix&lt;<b>ll</b>&gt; A{{1, 1}, {1, 0}};
+cout &lt;&lt; A * A &lt;&lt; endl;           <i>// [[2, 1]</i>
+                                 <i>//  [1, 1]]</i>
+Matrix&lt;<b>ll</b>&gt; Z(2, 3);              <i>// 2行3列、すべて 0</i>
+Z(0, 2) = 5;
+Matrix&lt;<b>double</b>&gt; B{{1, 2}, {3, 4}};
+cout &lt;&lt; B.determinant() &lt;&lt; endl; <i>// -2</i></pre>
+<h3>コード<span>224行　高難易度/469G.cpp</span></h3>
+<pre><code><b>template</b> &lt;<b>typename</b> T&gt;
+<b>class</b> Matrix {
+  <b>public</b>:
+    <b>using</b> value_type = T;
+    <b>using</b> size_type = std::<b>size_t</b>;
+
+    <i>// ---- 構築 ----</i>
+    Matrix() = <b>default</b>;
+
+    Matrix(size_type rows, size_type cols, <b>const</b> T &amp;init = T{})
+        : rows_(rows), cols_(cols), data_(rows * cols, init) {}
+
+    <i>// Matrix&lt;double&gt; m{{1, 2}, {3, 4}};</i>
+    Matrix(std::initializer_list&lt;std::initializer_list&lt;T&gt;&gt; init) {
+        rows_ = init.size();
+        cols_ = rows_ ? init.begin()-&gt;size() : 0;
+        data_.reserve(rows_ * cols_);
+        <b>for</b> (<b>const</b> <b>auto</b> &amp;row : init) {
+            <b>if</b> (row.size() != cols_)
+                <b>throw</b> std::invalid_argument("Matrix: 各行の列数が揃っていません");
+            data_.insert(data_.end(), row.begin(), row.end());
+        }
+    }
+
+    <b>static</b> Matrix identity(size_type n) {
+        Matrix m(n, n);
+        <b>for</b> (size_type i = 0; i &lt; n; ++i)
+            m(i, i) = T{1};
+        <b>return</b> m;
+    }
+
+    <b>static</b> Matrix zeros(size_type rows, size_type cols) { <b>return</b> Matrix(rows, cols); }
+
+    <i>// ---- サイズ ----</i>
+    size_type rows() <b>const</b> <b>noexcept</b> { <b>return</b> rows_; }
+    size_type cols() <b>const</b> <b>noexcept</b> { <b>return</b> cols_; }
+    <b>bool</b> is_square() <b>const</b> <b>noexcept</b> { <b>return</b> rows_ == cols_; }
+
+    <i>// ---- 要素アクセス ----</i>
+    T &amp;<b>operator</b>()(size_type r, size_type c) { <b>return</b> data_[r * cols_ + c]; }
+    <b>const</b> T &amp;<b>operator</b>()(size_type r, size_type c) <b>const</b> { <b>return</b> data_[r * cols_ + c]; }
+
+    T &amp;at(size_type r, size_type c) {
+        check_index(r, c);
+        <b>return</b> (*<b>this</b>)(r, c);
+    }
+    <b>const</b> T &amp;at(size_type r, size_type c) <b>const</b> {
+        check_index(r, c);
+        <b>return</b> (*<b>this</b>)(r, c);
+    }
+
+    T *data() <b>noexcept</b> { <b>return</b> data_.data(); }
+    <b>const</b> T *data() <b>const</b> <b>noexcept</b> { <b>return</b> data_.data(); }
+
+    <i>// ---- 加減算・スカラー倍 ----</i>
+    Matrix &amp;<b>operator</b>+=(<b>const</b> Matrix &amp;o) {
+        check_same_size(o, "+");
+        <b>for</b> (size_type i = 0; i &lt; data_.size(); ++i)
+            data_[i] += o.data_[i];
+        <b>return</b> *<b>this</b>;
+    }
+    Matrix &amp;<b>operator</b>-=(<b>const</b> Matrix &amp;o) {
+        check_same_size(o, "-");
+        <b>for</b> (size_type i = 0; i &lt; data_.size(); ++i)
+            data_[i] -= o.data_[i];
+        <b>return</b> *<b>this</b>;
+    }
+    Matrix &amp;<b>operator</b>*=(<b>const</b> T &amp;s) {
+        <b>for</b> (<b>auto</b> &amp;x : data_)
+            x *= s;
+        <b>return</b> *<b>this</b>;
+    }
+    Matrix &amp;<b>operator</b>/=(<b>const</b> T &amp;s) {
+        <b>for</b> (<b>auto</b> &amp;x : data_)
+            x /= s;
+        <b>return</b> *<b>this</b>;
+    }
+    Matrix &amp;<b>operator</b>%=(<b>const</b> T &amp;s) {
+        <b>for</b> (<b>auto</b> &amp;x : data_)
+            x %= s;
+        <b>return</b> *<b>this</b>;
+    }
+    Matrix &amp;<b>operator</b>*=(<b>const</b> Matrix &amp;o) { <b>return</b> *<b>this</b> = *<b>this</b> * o; }
+
+    <b>friend</b> Matrix <b>operator</b>+(Matrix a, <b>const</b> Matrix &amp;b) { <b>return</b> a += b; }
+    <b>friend</b> Matrix <b>operator</b>-(Matrix a, <b>const</b> Matrix &amp;b) { <b>return</b> a -= b; }
+    <b>friend</b> Matrix <b>operator</b>*(Matrix a, <b>const</b> T &amp;s) { <b>return</b> a *= s; }
+    <b>friend</b> Matrix <b>operator</b>*(<b>const</b> T &amp;s, Matrix a) { <b>return</b> a *= s; }
+    <b>friend</b> Matrix <b>operator</b>/(Matrix a, <b>const</b> T &amp;s) { <b>return</b> a /= s; }
+    <b>friend</b> Matrix <b>operator</b>%(Matrix a, <b>const</b> T &amp;s) { <b>return</b> a %= s; }
+    <b>friend</b> Matrix <b>operator</b>-(Matrix a) { <b>return</b> a *= T{-1}; }
+
+    <i>// ---- 行列積 (i-k-j順でキャッシュに優しく) ----</i>
+    <b>friend</b> Matrix <b>operator</b>*(<b>const</b> Matrix &amp;a, <b>const</b> Matrix &amp;b) {
+        <b>if</b> (a.cols_ != b.rows_)
+            <b>throw</b> std::invalid_argument("Matrix: 積のサイズが合いません");
+        Matrix r(a.rows_, b.cols_);
+        <b>for</b> (size_type i = 0; i &lt; a.rows_; ++i)
+            <b>for</b> (size_type k = 0; k &lt; a.cols_; ++k) {
+                <b>const</b> T aik = a(i, k);
+                <b>for</b> (size_type j = 0; j &lt; b.cols_; ++j)
+                    r(i, j) += aik * b(k, j);
+            }
+        <b>return</b> r;
+    }
+
+    <b>friend</b> <b>bool</b> <b>operator</b>==(<b>const</b> Matrix &amp;a, <b>const</b> Matrix &amp;b) {
+        <b>return</b> a.rows_ == b.rows_ &amp;&amp; a.cols_ == b.cols_ &amp;&amp; a.data_ == b.data_;
+    }
+    <b>friend</b> <b>bool</b> <b>operator</b>!=(<b>const</b> Matrix &amp;a, <b>const</b> Matrix &amp;b) { <b>return</b> !(a == b); }
+
+    <i>// ---- 線形代数 ----</i>
+    Matrix transpose() <b>const</b> {
+        Matrix t(cols_, rows_);
+        <b>for</b> (size_type i = 0; i &lt; rows_; ++i)
+            <b>for</b> (size_type j = 0; j &lt; cols_; ++j)
+                t(j, i) = (*<b>this</b>)(i, j);
+        <b>return</b> t;
+    }
+
+    T trace() <b>const</b> {
+        require_square("trace");
+        T s{};
+        <b>for</b> (size_type i = 0; i &lt; rows_; ++i)
+            s += (*<b>this</b>)(i, i);
+        <b>return</b> s;
+    }
+
+    <i>// 部分ピボット付きガウス消去法</i>
+    T determinant() <b>const</b> {
+        require_square("determinant");
+        Matrix m = *<b>this</b>;
+        T det{1};
+        <b>for</b> (size_type c = 0; c &lt; rows_; ++c) {
+            size_type p = m.pivot_row(c, c);
+            <b>if</b> (m(p, c) == T{})
+                <b>return</b> T{};
+            <b>if</b> (p != c) {
+                m.swap_rows(p, c);
+                det = -det;
+            }
+            det *= m(c, c);
+            <b>for</b> (size_type r = c + 1; r &lt; rows_; ++r) {
+                T f = m(r, c) / m(c, c);
+                <b>for</b> (size_type k = c; k &lt; cols_; ++k)
+                    m(r, k) -= f * m(c, k);
+            }
+        }
+        <b>return</b> det;
+    }
+
+    <i>// ガウス・ジョルダン法による逆行列</i>
+    Matrix inverse() <b>const</b> {
+        require_square("inverse");
+        <b>const</b> size_type n = rows_;
+        Matrix a = *<b>this</b>;
+        Matrix inv = identity(n);
+        <b>for</b> (size_type c = 0; c &lt; n; ++c) {
+            size_type p = a.pivot_row(c, c);
+            <b>if</b> (std::abs(a(p, c)) &lt; eps())
+                <b>throw</b> std::domain_error("Matrix: 特異行列なので逆行列がありません");
+            a.swap_rows(p, c);
+            inv.swap_rows(p, c);
+            <b>const</b> T d = a(c, c);
+            <b>for</b> (size_type k = 0; k &lt; n; ++k) {
+                a(c, k) /= d;
+                inv(c, k) /= d;
+            }
+            <b>for</b> (size_type r = 0; r &lt; n; ++r) {
+                <b>if</b> (r == c)
+                    <b>continue</b>;
+                <b>const</b> T f = a(r, c);
+                <b>for</b> (size_type k = 0; k &lt; n; ++k) {
+                    a(r, k) -= f * a(c, k);
+                    inv(r, k) -= f * inv(c, k);
+                }
+            }
+        }
+        <b>return</b> inv;
+    }
+
+    <b>friend</b> std::ostream &amp;<b>operator</b>&lt;&lt;(std::ostream &amp;os, <b>const</b> Matrix &amp;m) {
+        <b>for</b> (size_type i = 0; i &lt; m.rows_; ++i) {
+            os &lt;&lt; (i == 0 ? "[[" : " [");
+            <b>for</b> (size_type j = 0; j &lt; m.cols_; ++j)
+                os &lt;&lt; (j ? ", " : "") &lt;&lt; m(i, j);
+            os &lt;&lt; (i + 1 == m.rows_ ? "]]" : "]\n");
+        }
+        <b>return</b> os;
+    }
+
+  <b>private</b>:
+    size_type rows_ = 0;
+    size_type cols_ = 0;
+    std::vector&lt;T&gt; data_; <i>// 行優先 (row-major)</i>
+
+    <b>static</b> <b>constexpr</b> T eps() { <b>return</b> <b>static_cast</b>&lt;T&gt;(1e-12); }
+
+    <b>void</b> check_index(size_type r, size_type c) <b>const</b> {
+        <b>if</b> (r &gt;= rows_ || c &gt;= cols_)
+            <b>throw</b> std::out_of_range("Matrix: 添字が範囲外です");
+    }
+    <b>void</b> check_same_size(<b>const</b> Matrix &amp;o, <b>const</b> <b>char</b> *op) <b>const</b> {
+        <b>if</b> (rows_ != o.rows_ || cols_ != o.cols_)
+            <b>throw</b> std::invalid_argument(std::<b>string</b>("Matrix: 演算子") + op + " のサイズが合いません");
+    }
+    <b>void</b> require_square(<b>const</b> <b>char</b> *fn) <b>const</b> {
+        <b>if</b> (!is_square())
+            <b>throw</b> std::logic_error(std::<b>string</b>("Matrix: ") + fn + " は正方行列が必要です");
+    }
+    size_type pivot_row(size_type col, size_type from) <b>const</b> {
+        size_type best = from;
+        <b>for</b> (size_type r = from + 1; r &lt; rows_; ++r)
+            <b>if</b> (std::abs((*<b>this</b>)(r, col)) &gt; std::abs((*<b>this</b>)(best, col)))
+                best = r;
+        <b>return</b> best;
+    }
+    <b>void</b> swap_rows(size_type a, size_type b) {
+        <b>if</b> (a == b)
+            <b>return</b>;
+        <b>for</b> (size_type k = 0; k &lt; cols_; ++k)
+            std::swap((*<b>this</b>)(a, k), (*<b>this</b>)(b, k));
+    }
+};</code></pre>
+</section>
+<section id="binom-sum" data-need="">
+<header><h2>BinomSum</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>二項係数 COM(n, k) と、その累積和 TNS(n, s) = nC0 + nC1 + … + nCs を mod 998244353 で求める。</p><p>BinomSum(size, range) で作る。n と s は size 未満。TNS は1回 O(range)、前計算の時間とメモリは O(size²/range)。size=200001、range=514 のとき、メモリは約 620MB。</p><p class="sub">元のコードから変えたところ：#define MOD をやめて、class の中の定数にした。#define のままだと、引数名が MOD の pow_mod や mod_plus といっしょに貼ったときにコンパイルできない。</p></div>
+<h3>使い方</h3>
+<pre>BinomSum binom(1001, 30);
+cout &lt;&lt; binom.COM(10, 3) &lt;&lt; endl; <i>// 120</i>
+cout &lt;&lt; binom.TNS(10, 3) &lt;&lt; endl; <i>// 1 + 10 + 45 + 120 = 176</i></pre>
+<h3>コード<span>68行　高難易度/463G.cpp</span></h3>
+<pre><code><b>class</b> BinomSum {
+    <b>static</b> <b>constexpr</b> <b>ll</b> MOD = 998244353;
+    vector&lt;vector&lt;<b>ll</b>&gt;&gt; T; <i>// T_N(s)=\sum_{0\leq m \leq s} NCm;つのせことね(N=i*range);</i>
+    <b>ll</b> size;
+    <b>ll</b> range;
+    vector&lt;<b>ll</b>&gt; fac, finv, inv;
+
+    <b>void</b> COMinit() {
+        fac[0] = fac[1] = 1;
+        finv[0] = finv[1] = 1;
+        inv[1] = 1;
+        <b>for</b> (<b>int</b> i = 2; i &lt; size; i++) {
+            fac[i] = fac[i - 1] * i % MOD;
+            inv[i] = MOD - inv[MOD % i] * (MOD / i) % MOD;
+            finv[i] = finv[i - 1] * inv[i] % MOD;
+        }
+    }
+
+    <i>// T_N(...)を埋めよう</i>
+    <b>void</b> CalculateCol(<b>ll</b> n) {
+        T[n] = vector&lt;<b>ll</b>&gt;(size);
+        T[n][0] = 1;
+        <b>for</b> (<b>ll</b> s = 1; s &lt; size; s++) {
+            T[n][s] = (T[n][s - 1] + COM(n * range, s)) % MOD;
+        }
+    }
+
+    <i>// range 間隔で埋めよう</i>
+    <b>void</b> TNSinit() {
+        <b>for</b> (<b>ll</b> i = 0; i * range &lt; size; i++) {
+            CalculateCol(i);
+        }
+    }
+
+  <b>public</b>:
+    BinomSum(<b>ll</b> s, <b>ll</b> r) : size(s), range(r) {
+        fac = vector&lt;<b>ll</b>&gt;(size);
+        finv = vector&lt;<b>ll</b>&gt;(size);
+        inv = vector&lt;<b>ll</b>&gt;(size);
+        T = vector&lt;vector&lt;<b>ll</b>&gt;&gt;(size / range + 1);
+        COMinit();
+        TNSinit();
+    };
+
+    <i>// 二項係数計算</i>
+    <b>ll</b> COM(<b>ll</b> n, <b>ll</b> k) { <i>// nCkだね</i>
+        <b>if</b> (n &lt; k)
+            <b>return</b> 0;
+        <b>if</b> (n &lt; 0 || k &lt; 0)
+            <b>return</b> 0;
+        <b>return</b> (fac[n] * (finv[k] * finv[n - k] % MOD) % MOD) % MOD;
+    }
+
+    <b>ll</b> TNS(<b>ll</b> n, <b>ll</b> s) {
+        <b>ll</b> MaxFilled = n / range;
+        <b>ll</b> k = n % range;
+        <b>ll</b> result = 0;
+        <b>for</b> (<b>ll</b> i = 0; i &lt;= k; i++) {
+            <b>if</b> (s - i &lt; 0) {
+                <b>continue</b>;
+            }
+            result += (COM(k, i) * T[MaxFilled][s - i]) % MOD;
+            result %= MOD;
+        }
+        result %= MOD;
+        <b>return</b> result;
+    }
+};</code></pre>
+</section>
+<section id="bit" data-need="">
+<header><h2>BIT</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>1か所への加算と、区間の和を、どちらも O(log n) で行う。添字は 1 から始まる。</p></div>
+<h3>使い方</h3>
+<pre>BIT&lt;<b>ll</b>&gt; bit(5);
+bit.add(2, 10);
+bit.add(4, 7);
+cout &lt;&lt; bit.sum(4) &lt;&lt; endl;    <i>// 1〜4 の和 = 17</i>
+cout &lt;&lt; bit.sum(3, 5) &lt;&lt; endl; <i>// 3〜5 の和 = 7</i></pre>
+<h3>コード<span>31行　488E.cpp</span></h3>
+<pre><code><i>/**
+ * Binary Index Tree
+ * パラメータの添え字は全て1-indexである点に注意する
+ */</i>
+<b>template</b> &lt;<b>typename</b> T&gt; <b>class</b> BIT {
+  <b>private</b>:
+    <b>int</b> n;
+    vector&lt;T&gt; d;
+
+  <b>public</b>:
+    BIT(<b>int</b> n = 0) : n(n), d(n + 1) {}
+
+    <i>/// i以降の累積和にxを加算</i>
+    <b>void</b> add(<b>int</b> i, T x = 1) {
+        <b>for</b> (; i &lt;= n; i += i &amp; -i) {
+            d[i] += x;
+        }
+    }
+
+    <i>/// 閉区間[1,i]の累積和を求める</i>
+    T sum(<b>int</b> i) {
+        T x = 0;
+        <b>for</b> (; i; i -= i &amp; -i) {
+            x += d[i];
+        }
+        <b>return</b> x;
+    }
+
+    <i>/// 閉区間[l,r]の累積和を求める</i>
+    T sum(<b>int</b> l, <b>int</b> r) { <b>return</b> sum(r) - sum(l - 1); }
+};</code></pre>
+</section>
+<section id="mod-pow" data-need="">
+<header><h2>mod_pow</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>base の exp 乗を mod で割った余りを O(log exp) で求める。</p><p>mod は約 3×10^9 まで。それより大きいときは pow_mod（整数・行列）を使う。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; mod_pow(2, 10, 1000) &lt;&lt; endl; <i>// 24</i>
+<b>ll</b> inv3 = mod_pow(3, 998244353 - 2, 998244353); <i>// 3 の逆元</i></pre>
+<h3>コード<span>11行　487E.cpp</span></h3>
+<pre><code><b>long</b> <b>long</b> mod_pow(<b>long</b> <b>long</b> base, <b>long</b> <b>long</b> exp, <b>long</b> <b>long</b> mod) {
+    <b>long</b> <b>long</b> result = 1;
+    <b>while</b> (exp &gt; 0) {
+        <b>if</b> (exp % 2 == 1) {
+            result = (result * base) % mod;
+        }
+        base = (base * base) % mod;
+        exp /= 2;
+    }
+    <b>return</b> result;
+}</code></pre>
+</section>
+<section id="pow-mod-matrix" data-need="matrix">
+<header><h2>pow_mod（整数・行列）</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button><button class="btn" type="button" data-copy="all">Matrix ごとコピー</button></div></header>
+<div class="text"><p>整数か Matrix の n 乗を mod で求める。積は __int128 で計算するので、mod が 10^18 くらいでもあふれない。</p></div>
+<h3>使い方</h3>
+<pre>Matrix&lt;<b>ll</b>&gt; A{{1, 1}, {1, 0}};
+Matrix&lt;<b>ll</b>&gt; P = pow_mod(A, 10, 1000000007LL);
+cout &lt;&lt; P(0, 1) &lt;&lt; endl;                        <i>// 55（フィボナッチ数）</i>
+cout &lt;&lt; pow_mod(2LL, 100, 1000000007LL) &lt;&lt; endl; <i>// 976371285</i></pre>
+<h3>コード<span>48行　高難易度/469G.cpp</span></h3>
+<pre><code><i>// 乗法単位元: スカラーなら 1、行列なら同サイズの単位行列</i>
+<b>template</b> &lt;<b>class</b> T&gt;
+T mul_identity(<b>const</b> T &amp;) { <b>return</b> T(1); }
+<b>template</b> &lt;<b>class</b> T&gt;
+Matrix&lt;T&gt; mul_identity(<b>const</b> Matrix&lt;T&gt; &amp;x) { <b>return</b> Matrix&lt;T&gt;::identity(x.rows()); }
+
+<i>// [0, MOD) に正規化: スカラー / 行列の各成分</i>
+<b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+T norm_mod(T x, U MOD) { <b>return</b> (x % MOD + MOD) % MOD; }
+<b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+Matrix&lt;T&gt; norm_mod(Matrix&lt;T&gt; x, U MOD) {
+    <b>for</b> (<b>size_t</b> i = 0; i &lt; x.rows(); ++i)
+        <b>for</b> (<b>size_t</b> j = 0; j &lt; x.cols(); ++j)
+            x(i, j) = norm_mod(x(i, j), MOD);
+    <b>return</b> x;
+}
+
+<i>// a*b mod MOD (入力は [0, MOD) 前提)。__int128 で積のオーバーフローを回避</i>
+<b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+T mul_mod(<b>const</b> T &amp;a, <b>const</b> T &amp;b, U MOD) { <b>return</b> (T)((__int128)a * b % MOD); }
+<b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+Matrix&lt;T&gt; mul_mod(<b>const</b> Matrix&lt;T&gt; &amp;a, <b>const</b> Matrix&lt;T&gt; &amp;b, U MOD) {
+    <b>if</b> (a.cols() != b.rows())
+        <b>throw</b> std::invalid_argument("Matrix: 積のサイズが合いません");
+    Matrix&lt;T&gt; r(a.rows(), b.cols());
+    <b>for</b> (<b>size_t</b> i = 0; i &lt; a.rows(); ++i)
+        <b>for</b> (<b>size_t</b> k = 0; k &lt; a.cols(); ++k) {
+            <b>const</b> T aik = a(i, k);
+            <b>if</b> (aik == 0)
+                <b>continue</b>;
+            <b>for</b> (<b>size_t</b> j = 0; j &lt; b.cols(); ++j)
+                r(i, j) = (T)((r(i, j) + (__int128)aik * b(k, j)) % MOD); <i>// 1項ごとに mod</i>
+        }
+    <b>return</b> r;
+}
+
+<b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+T pow_mod(T x, <b>ll</b> n, U MOD) {
+    x = norm_mod(x, MOD);                   <i>// 負の成分を正規化</i>
+    T ret = norm_mod(mul_identity(x), MOD); <i>// MOD==1 なら 0</i>
+    <b>while</b> (n &gt; 0) {
+        <b>if</b> (n &amp; 1)
+            ret = mul_mod(ret, x, MOD); <i>// n の最下位bitが 1 ならば x^(2^i) をかける</i>
+        x = mul_mod(x, x, MOD);
+        n &gt;&gt;= 1; <i>// n を1bit 左にずらす</i>
+    }
+    <b>return</b> ret;
+}</code></pre>
+</section>
+<section id="pow-mod-gauss" data-need="gauss-integer">
+<header><h2>pow_mod（GaussInteger）</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button><button class="btn" type="button" data-copy="all">GaussInteger ごとコピー</button></div></header>
+<div class="text"><p>GaussInteger の n 乗を mod で求める。MOD は整数でもガウス整数でもよい。</p><p class="sub">元のコードから変えたところ：引数の型を GaussInteger に限った。元のままだと、pow_mod（整数・行列）といっしょに貼ったときに二重定義になる。</p></div>
+<h3>使い方</h3>
+<pre>GaussInteger&lt;<b>ll</b>&gt; z(2, 1);
+cout &lt;&lt; pow_mod(z, 5, 100) &lt;&lt; endl; <i>// -38+41i</i></pre>
+<h3>コード<span>11行　高難易度/444G.cpp</span></h3>
+<pre><code><b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+GaussInteger&lt;T&gt; pow_mod(GaussInteger&lt;T&gt; x, <b>ll</b> n, U MOD) {
+    GaussInteger&lt;T&gt; ret = 1;
+    <b>while</b> (n &gt; 0) {
+        <b>if</b> (n &amp; 1)
+            ret = ret * x % MOD; <i>// n の最下位bitが 1 ならば x^(2^i) をかける</i>
+        x = x * x % MOD;
+        n &gt;&gt;= 1; <i>// n を1bit 左にずらす</i>
+    }
+    <b>return</b> ret;
+}</code></pre>
+</section>
+<section id="mod-plus" data-need="">
+<header><h2>mod_plus</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>x が負でも、0 以上 MOD 未満になる余り。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; mod_plus(-3, 5) &lt;&lt; endl; <i>// 2</i></pre>
+<h3>コード<span>4行　高難易度/469G.cpp</span></h3>
+<pre><code><b>template</b> &lt;<b>class</b> T, <b>class</b> U&gt;
+T mod_plus(T x, U MOD) {
+    <b>return</b> (x % MOD + MOD) % MOD;
+}</code></pre>
+</section>
+<section id="floor-div" data-need="">
+<header><h2>floor_div / ceil_div</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>負の数でも正しく切り捨て、切り上げをする割り算。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; floor_div(-7, 2) &lt;&lt; endl; <i>// -4</i>
+cout &lt;&lt; ceil_div(-7, 2) &lt;&lt; endl;  <i>// -3</i></pre>
+<h3>コード<span>10行　F.cpp</span></h3>
+<pre><code><b>long</b> <b>long</b> floor_div(<b>long</b> <b>long</b> a, <b>long</b> <b>long</b> b) {
+    <b>long</b> <b>long</b> q = a / b, r = a % b;
+    <b>if</b> (r != 0 &amp;&amp; ((r &lt; 0) != (b &lt; 0))) q--;
+    <b>return</b> q;
+}
+<b>long</b> <b>long</b> ceil_div(<b>long</b> <b>long</b> a, <b>long</b> <b>long</b> b) {
+    <b>long</b> <b>long</b> q = a / b, r = a % b;
+    <b>if</b> (r != 0 &amp;&amp; ((r &lt; 0) == (b &lt; 0))) q++;
+    <b>return</b> q;
+}</code></pre>
+</section>
+<section id="floor-sum" data-need="">
+<header><h2>floor_sum</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>i = 0, 1, …, n−1 についての floor((a*i + b) / m) の和を O(log m) で求める。a と b は 0 以上。</p><p>引数は (a, b, n, m) の順。AtCoder Library の floor_sum(n, m, a, b) とは順番が違う。</p><p class="sub">元のコードから変えたところ：関数名を f から floor_sum に変えた。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; floor_sum(3, 1, 4, 2) &lt;&lt; endl; <i>// 0 + 2 + 3 + 5 = 10</i></pre>
+<h3>コード<span>21行　practice/yc3788th.cpp</span></h3>
+<pre><code><i>// sum_{i=0}^{n-1} floor((a*i + b) / m)  を O(log m) で計算 (a, b &gt;= 0, n &gt;= 0, m &gt;= 1)</i>
+<b>ll</b> floor_sum(<b>ll</b> a, <b>ll</b> b, <b>ll</b> n, <b>ll</b> m) {
+    <b>ll</b> result = 0;
+    <b>while</b> (<b>true</b>) {
+        <b>if</b> (a &gt;= m) {
+            result += (n - 1) * n / 2 * (a / m);
+            a %= m;
+        }
+        <b>if</b> (b &gt;= m) {
+            result += n * (b / m);
+            b %= m;
+        }
+        <b>ll</b> y_max = a * n + b;
+        <b>if</b> (y_max &lt; m) <b>break</b>;
+        <i>// 直線 y = (a*x + b)/m の上の格子点を、x と y を入れ替えて数え直す</i>
+        n = y_max / m;
+        b = y_max % m;
+        swap(m, a);
+    }
+    <b>return</b> result;
+}</code></pre>
+</section>
+<section id="inversion-number" data-need="bit">
+<header><h2>inversion_number</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button><button class="btn" type="button" data-copy="all">BIT ごとコピー</button></div></header>
+<div class="text"><p>転倒数（i &lt; j で v[i] &gt; v[j] となる組の数）を O(n log n) で求める。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; inversion_number({3, 1, 2}) &lt;&lt; endl; <i>// 2</i></pre>
+<h3>コード<span>15行　488E.cpp</span></h3>
+<pre><code><b>long</b> <b>long</b> inversion_number(<b>const</b> vector&lt;<b>long</b> <b>long</b>&gt; &amp;v) {
+    <b>auto</b> u = v;
+    sort(u.begin(), u.end());
+    u.erase(unique(u.begin(), u.end()), u.end());
+
+    <b>auto</b> bit = BIT&lt;<b>long</b> <b>long</b>&gt;(u.size());
+
+    <b>long</b> <b>long</b> res = 0;
+    <b>for</b> (<b>int</b> i = 0; i &lt; v.size(); i++) {
+        <b>int</b> rank = lower_bound(u.begin(), u.end(), v[i]) - u.begin() + 1;
+        res += i - bit.sum(rank);
+        bit.add(rank);
+    }
+    <b>return</b> res;
+}</code></pre>
+</section>
+<section id="mex" data-need="">
+<header><h2>mex</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>v に入っていない最小の 0 以上の整数。v の要素は 0 以上。呼ぶと v はソートされる。</p><p class="sub">元のコードから変えたところ：v に 0 がないとき 0 を返すようにした（元は {1, 2} で 3 になる）。</p></div>
+<h3>使い方</h3>
+<pre>vector&lt;<b>ll</b>&gt; v = {2, 0, 1, 4};
+cout &lt;&lt; mex(v) &lt;&lt; endl; <i>// 3</i></pre>
+<h3>コード<span>13行　practice/3m.cpp</span></h3>
+<pre><code><b>ll</b> mex(vector&lt;<b>ll</b>&gt; &amp;v) {
+    sort(v.begin(), v.end());
+    <b>ll</b> N = v.size();
+    <b>if</b> (N == 0 || v[0] &gt; 0) {
+        <b>return</b> 0;
+    }
+    <b>for</b> (<b>ll</b> i = 0; i &lt; N - 1; i++) {
+        <b>if</b> (v[i + 1] - v[i] &gt; 1) {
+            <b>return</b> v[i] + 1;
+        }
+    }
+    <b>return</b> v[N - 1] + 1;
+}</code></pre>
+</section>
+<section id="graph" data-need="">
+<header><h2>edge / Graph</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>重みつきの辺と、隣接リストで持つグラフの型。</p></div>
+<h3>使い方</h3>
+<pre>Graph g(3);
+g[0].push_back({1, 5}); <i>// 0 から 1 へ、重み 5</i></pre>
+<h3>コード<span>4行　487C.cpp</span></h3>
+<pre><code><b>struct</b> edge {
+    <b>ll</b> to, cost;
+};
+<b>typedef</b> vector&lt;vector&lt;edge&gt;&gt; Graph;</code></pre>
+</section>
+<section id="diameter" data-need="graph">
+<header><h2>Diameter</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button><button class="btn" type="button" data-copy="all">edge / Graph ごとコピー</button></div></header>
+<div class="text"><p>木の直径（いちばん離れた2頂点の距離）を O(n) で求める。辺は両方向に張っておく。</p></div>
+<h3>使い方</h3>
+<pre>Graph g(3);
+g[0].push_back({1, 5}), g[1].push_back({0, 5});
+g[1].push_back({2, 4}), g[2].push_back({1, 4});
+cout &lt;&lt; Diameter(g) &lt;&lt; endl; <i>// 9</i></pre>
+<h3>コード<span>16行　487C.cpp</span></h3>
+<pre><code>pair&lt;<b>ll</b>, <b>ll</b>&gt; dfs(<b>const</b> Graph &amp;graph, <b>ll</b> idx, <b>ll</b> prev) {
+    pair&lt;<b>ll</b>, <b>ll</b>&gt; ret = make_pair(0, idx);
+    <b>for</b> (<b>ll</b> i = 0; i &lt; graph[idx].size(); i++) {
+        <b>if</b> (graph[idx][i].to != prev) {
+            pair&lt;<b>ll</b>, <b>ll</b>&gt; cost = dfs(graph, graph[idx][i].to, idx);
+            cost.first += graph[idx][i].cost;
+            ret = max(ret, cost);
+        }
+    }
+    <b>return</b> (ret);
+}
+<b>ll</b> Diameter(Graph &amp;tree) {
+    pair&lt;<b>ll</b>, <b>ll</b>&gt; p = dfs(tree, 0, -1);
+    pair&lt;<b>ll</b>, <b>ll</b>&gt; q = dfs(tree, p.second, -1);
+    <b>return</b> (q.first);
+}</code></pre>
+</section>
+<section id="dijkstra" data-need="graph">
+<header><h2>Dijkstra</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button><button class="btn" type="button" data-copy="all">edge / Graph ごとコピー</button></div></header>
+<div class="text"><p>startIndex から各頂点への最短距離を distances に入れる。O(E log V)。辺の重みは 0 以上。</p><p>distances は大きい値で埋めてから渡す。行けない頂点は、その値のまま残る。</p></div>
+<h3>使い方</h3>
+<pre><b>const</b> <b>ll</b> INF = 4e18;
+Graph g(3);
+g[0].push_back({1, 5});
+vector&lt;<b>ll</b>&gt; D(3, INF);
+Dijkstra(g, D, 0);
+cout &lt;&lt; D[1] &lt;&lt; endl;          <i>// 5</i>
+cout &lt;&lt; (D[2] == INF) &lt;&lt; endl; <i>// 1（行けない）</i></pre>
+<h3>コード<span>32行　487C.cpp</span></h3>
+<pre><code><i>// { distance, from }</i>
+<b>using</b> Pair = std::pair&lt;<b>long</b> <b>long</b>, <b>int</b>&gt;;
+
+<b>void</b> Dijkstra(<b>const</b> Graph &amp;graph, std::vector&lt;<b>long</b> <b>long</b>&gt; &amp;distances,
+              <b>int</b> startIndex) {
+    <i>// 「現時点での最短距離, 頂点」の順に取り出す priority_queue</i>
+    <i>// デフォルトの priority_queue は降順に取り出すため std::greater を使う</i>
+    std::priority_queue&lt;Pair, std::vector&lt;Pair&gt;, std::greater&lt;Pair&gt;&gt; q;
+    q.emplace((distances[startIndex] = 0), startIndex);
+
+    <b>while</b> (!q.empty()) {
+        <b>const</b> <b>long</b> <b>long</b> distance = q.top().first;
+        <b>const</b> <b>int</b> from = q.top().second;
+        q.pop();
+
+        <i>// 最短距離でなければ処理しない</i>
+        <b>if</b> (distances[from] &lt; distance) {
+            <b>continue</b>;
+        }
+
+        <i>// 現在の頂点からの各辺について</i>
+        <b>for</b> (<b>const</b> <b>auto</b> &amp;edge : graph[from]) {
+            <i>// to までの新しい距離</i>
+            <b>const</b> <b>long</b> <b>long</b> d = (distances[from] + edge.cost);
+
+            <i>// d が現在の記録より小さければ更新</i>
+            <b>if</b> (d &lt; distances[edge.to]) {
+                q.emplace((distances[edge.to] = d), edge.to);
+            }
+        }
+    }
+}</code></pre>
+</section>
+<section id="convex-hull" data-need="">
+<header><h2>convex_hull</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>点の集まり ps の凸包を qs に入れる。左端の点から時計回りに並ぶ。ps は先にソートしておく。</p><p>凸包の辺の上にある点も入る。すべての点が一直線に並ぶときは、途中の点が2回入る。</p><p class="sub">元のコードから変えたところ：点が1つのとき、その点を返すようにした（元は空になる）。</p></div>
+<h3>使い方</h3>
+<pre>vector&lt;Pos&gt; ps = {{0, 0}, {2, 0}, {1, 1}, {2, 2}, {0, 2}}, qs;
+sort(ps.begin(), ps.end());
+convex_hull(ps, qs);
+cout &lt;&lt; qs.size() &lt;&lt; endl; <i>// 4（(1, 1) は内側なので入らない）</i></pre>
+<h3>コード<span>38行　478G.cpp</span></h3>
+<pre><code><b>struct</b> Pos {
+    <b>ll</b> x, y;
+
+    <b>bool</b> <b>operator</b>&lt;(<b>const</b> Pos &amp;other) <b>const</b> {
+        <b>return</b> (x == other.x ? y &lt; other.y : x &lt; other.x);
+    }
+};
+
+<b>inline</b> <b>ll</b> cross(Pos &amp;a, Pos &amp;b, Pos &amp;c) {
+    <b>return</b> (((b.x - a.x) * (c.y - a.y)) - ((b.y - a.y) * (c.x - a.x)));
+}
+
+<b>void</b> convex_hull(vector&lt;Pos&gt; &amp;ps, vector&lt;Pos&gt; &amp;qs) {
+    <i>// sort(ps.begin(), ps.end());</i>
+    qs.clear();
+    qs.reserve(ps.size());
+    <b>int</b> n = ps.size();
+    <b>for</b> (<b>auto</b> p : ps) {
+        <i>// 外積判定の等号なし =&gt; 凸包の直線上にある点も含む</i>
+        <b>while</b> (qs.size() &gt; 1 &amp;&amp;
+               cross(qs[qs.size() - 2], qs[qs.size() - 1], p) &gt; 0) {
+            qs.pop_back();
+        }
+        qs.push_back(p);
+    }
+    <b>int</b> t = qs.size();
+
+    <b>for</b> (<b>int</b> i = n - 2; i &gt;= 0; --i) {
+        Pos &amp;p = ps[i];
+        <b>while</b> (qs.size() &gt; t &amp;&amp;
+               cross(qs[qs.size() - 2], qs[qs.size() - 1], p) &gt; 0) {
+            qs.pop_back();
+        }
+        qs.push_back(p);
+    }
+    <b>if</b> (qs.size() &gt; 1)
+        qs.pop_back();
+}</code></pre>
+</section>
+<section id="pw" data-need="">
+<header><h2>*pw*</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>a の b 乗を a *pw* b と書けるようにする。b 回掛けるので、小さい b 向け。</p><p>ふつうの掛け算と同じ順で左から計算されるので、かっこで囲んで使う。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; (2 *pw* 10) &lt;&lt; endl;     <i>// 1024</i>
+cout &lt;&lt; 3 * (2 *pw* 4) &lt;&lt; endl;  <i>// 48</i></pre>
+<h3>コード<span>13行　tenkei/003.cpp</span></h3>
+<pre><code><i>// a *pw* b = a^b</i>
+<b>struct</b> PwOp {
+} pw;
+<b>struct</b> PwL {
+    <b>ll</b> a;
+};
+PwL <b>operator</b>*(<b>ll</b> a, PwOp) { <b>return</b> {a}; }
+<b>ll</b> <b>operator</b>*(PwL l, <b>ll</b> b) {
+    <b>ll</b> r = 1;
+    <b>while</b> (b--)
+        r *= l.a;
+    <b>return</b> r;
+}</code></pre>
+</section>
+<section id="split" data-need="">
+<header><h2>split</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>文字列を区切り文字で分ける。</p><p>最後が区切り文字で終わるとき、その後ろの空文字列は入らない（&quot;a,b,&quot; は2つになる）。</p></div>
+<h3>使い方</h3>
+<pre>vector&lt;<b>string</b>&gt; s = split("a,b,c", ',');
+cout &lt;&lt; s[1] &lt;&lt; endl; <i>// b</i></pre>
+<h3>コード<span>14行　practice/224.cpp</span></h3>
+<pre><code>vector&lt;<b>string</b>&gt; split(<b>const</b> <b>string</b> text, <b>const</b> <b>char</b> delimiter) {
+    vector&lt;<b>string</b>&gt; columns;
+
+    <b>if</b> (text.empty()) {
+        <b>return</b> columns;
+    }
+
+    stringstream stream{text};
+    <b>string</b> buff;
+    <b>while</b> (getline(stream, buff, delimiter)) {
+        columns.push_back(buff);
+    }
+    <b>return</b> columns;
+}</code></pre>
+</section>
+<section id="to-sec" data-need="">
+<header><h2>toSec / toHMS</h2><div class="btns"><button class="btn primary" type="button" data-copy="one">コピー</button></div></header>
+<div class="text"><p>&quot;hh:mm:ss&quot; と秒数を変換する。</p></div>
+<h3>使い方</h3>
+<pre>cout &lt;&lt; toSec("01:02:03") &lt;&lt; endl; <i>// 3723</i>
+cout &lt;&lt; toHMS(3723) &lt;&lt; endl;       <i>// 01:02:03</i></pre>
+<h3>コード<span>14行</span></h3>
+<pre><code><i>// "hh:mm:ss" → 秒</i>
+<b>ll</b> toSec(<b>const</b> <b>string</b> &amp;s) {
+    <b>ll</b> h, m, sec;
+    sscanf(s.c_str(), "%lld:%lld:%lld", &amp;h, &amp;m, &amp;sec);
+    <b>return</b> h * 3600 + m * 60 + sec;
+}
+
+<i>// 秒 → "hh:mm:ss"（24時を超えてもそのまま 25:32:14 のように出す）</i>
+<b>string</b> toHMS(<b>ll</b> t) {
+    <b>char</b> buf[32];
+    snprintf(buf, sizeof(buf), "%02lld:%02lld:%02lld", t / 3600, t / 60 % 60,
+             t % 60);
+    <b>return</b> buf;
+}</code></pre>
+</section>
+</main>
+<div class="live" role="status"></div>
+<script>
+const live = document.querySelector('.live');
+const codeOf = id => document.querySelector('#' + id + ' code');
+
+// 必要なコードを先に並べる
+function withNeeds(id, seen = []) {
+  for (const n of document.getElementById(id).dataset.need.split(' ').filter(Boolean)) withNeeds(n, seen);
+  if (!seen.includes(id)) seen.push(id);
+  return seen;
+}
+
+async function writeClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = text;
+    t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t);
+    t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    return ok;
+  }
+}
+
+document.addEventListener('click', async ev => {
+  const btn = ev.target.closest('[data-copy]');
+  if (!btn) return;
+  const id = btn.closest('section').id;
+  const ids = btn.dataset.copy === 'all' ? withNeeds(id) : [id];
+  const ok = await writeClipboard(ids.map(i => codeOf(i).textContent).join('\n\n') + '\n');
+  btn.dataset.label ??= btn.textContent;
+  btn.textContent = live.textContent = ok ? 'コピーしました' : 'コピーできません';
+  if (!ok) getSelection().selectAllChildren(codeOf(id)); // 手でコピーできるように選んでおく
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(() => { btn.textContent = btn.dataset.label; live.textContent = ''; }, 1500);
+});
+
+// いま見ているところを一覧に示す
+const sections = [...document.querySelectorAll('section')];
+const links = new Map([...document.querySelectorAll('.side a')].map(a => [a.hash.slice(1), a]));
+let current;
+function mark() {
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const target = end && sections.find(s => '#' + s.id === location.hash && s.getBoundingClientRect().top < innerHeight);
+  const now = target || sections.findLast(s => s.getBoundingClientRect().top <= 8) || sections[0];
+  if (now === current) return;
+  if (current) links.get(current.id).removeAttribute('aria-current');
+  current = now;
+  const a = links.get(now.id);
+  a.setAttribute('aria-current', 'true');
+  const side = document.querySelector('.side');
+  if (side.scrollHeight > side.clientHeight) {
+    const r = a.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > side.clientHeight) side.scrollTop += r.top - side.clientHeight / 2;
+  }
+}
+addEventListener('scroll', mark, { passive: true });
+addEventListener('hashchange', mark);
+mark();
+</script>
+</body>
+</html>

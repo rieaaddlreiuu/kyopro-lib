@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>競プロ ライブラリ</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#FFFFFF; --ink:#222222; --sub:#767676; --line:#DDDDDD; --fill:#F2F2F2; --fill-2:#E4E4E4; --fill-3:#D4D4D4;
+  --accent:#66CCFF; --accent-2:#4DBEF7; --on-accent:#111111;
+  --code-bg:#111111; --code-ink:#EEEEEE; --code-sub:#999999; --code-accent:#CCEEFF;
+  --font:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+  --mono:"Cascadia Mono",Consolas,Menlo,"Hiragino Kaku Gothic ProN",Meiryo,monospace;
+  --pad:24px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--font);display:grid;grid-template-columns:256px minmax(0,1fr)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 一覧 */
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:14px 0 24px}
+.side h1{margin:0;padding:0 16px;font-size:16px;line-height:1.5}
+.side h2{margin:14px 0 2px;padding:0 16px;font-size:13px;line-height:1.5;color:var(--sub);font-weight:400}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:block;padding:3px 16px;font-size:14px;line-height:1.6;color:var(--ink);text-decoration:none}
+.side a:hover{background:var(--fill)}
+.side a[aria-current]{background:var(--accent);color:var(--on-accent)}
+
+/* 中身 */
+section+section{border-top:1px solid var(--line)}
+section>header{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:8px var(--pad);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+section h2{margin:0;font-size:18px;line-height:1.5;flex:1 1 auto}
+.btns{display:flex;gap:6px}
+.btn{min-height:36px;min-width:9em;padding:6px 16px;border:0;background:var(--fill-2);color:var(--ink);font:700 14px/1.4 var(--font);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--fill-3)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-2)}
+.text{padding:10px var(--pad) 0;max-width:60em}
+.text p{margin:0 0 6px;overflow-wrap:anywhere}
+.sub{color:var(--sub);font-size:14px}
+section h3{margin:0;padding:8px var(--pad) 4px;font-size:13px;line-height:1.5}
+section h3 span{margin-left:12px;font-weight:400;color:var(--sub)}
+pre{margin:0;padding:12px var(--pad);background:var(--code-bg);color:var(--code-ink);font:13px/1.55 var(--mono);overflow-x:auto;tab-size:4}
+pre::selection,pre *::selection{background:var(--code-accent);color:#111111}
+pre:focus-visible{outline-color:var(--code-accent);outline-offset:-2px}
+code{font:inherit}
+pre b{font-weight:400;color:var(--code-accent)}
+pre i{font-style:normal;color:var(--code-sub)}
+.live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (max-width:767px){
+  :root{--pad:16px}
+  body{display:block}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 0}
+  .side h2{margin-top:8px}
+  .side ul{display:flex;flex-wrap:wrap;padding:0 8px}
+  .side a{padding:6px 8px}
+  .side a[aria-current]{background:none;color:var(--ink)}
+  .btn{min-height:40px}
+}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="一覧">
+<h1>競プロ ライブラリ</h1>
+{{NAV}}
+</nav>
+<main>
+{{MAIN}}
+</main>
+<div class="live" role="status"></div>
+<script>
+const live = document.querySelector('.live');
+const codeOf = id => document.querySelector('#' + id + ' code');
+
+// 必要なコードを先に並べる
+function withNeeds(id, seen = []) {
+  for (const n of document.getElementById(id).dataset.need.split(' ').filter(Boolean)) withNeeds(n, seen);
+  if (!seen.includes(id)) seen.push(id);
+  return seen;
+}
+
+async function writeClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = text;
+    t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t);
+    t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    return ok;
+  }
+}
+
+document.addEventListener('click', async ev => {
+  const btn = ev.target.closest('[data-copy]');
+  if (!btn) return;
+  const id = btn.closest('section').id;
+  const ids = btn.dataset.copy === 'all' ? withNeeds(id) : [id];
+  const ok = await writeClipboard(ids.map(i => codeOf(i).textContent).join('\n\n') + '\n');
+  btn.dataset.label ??= btn.textContent;
+  btn.textContent = live.textContent = ok ? 'コピーしました' : 'コピーできません';
+  if (!ok) getSelection().selectAllChildren(codeOf(id)); // 手でコピーできるように選んでおく
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(() => { btn.textContent = btn.dataset.label; live.textContent = ''; }, 1500);
+});
+
+// いま見ているところを一覧に示す
+const sections = [...document.querySelectorAll('section')];
+const links = new Map([...document.querySelectorAll('.side a')].map(a => [a.hash.slice(1), a]));
+let current;
+function mark() {
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const target = end && sections.find(s => '#' + s.id === location.hash && s.getBoundingClientRect().top < innerHeight);
+  const now = target || sections.findLast(s => s.getBoundingClientRect().top <= 8) || sections[0];
+  if (now === current) return;
+  if (current) links.get(current.id).removeAttribute('aria-current');
+  current = now;
+  const a = links.get(now.id);
+  a.setAttribute('aria-current', 'true');
+  const side = document.querySelector('.side');
+  if (side.scrollHeight > side.clientHeight) {
+    const r = a.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > side.clientHeight) side.scrollTop += r.top - side.clientHeight / 2;
+  }
+}
+addEventListener('scroll', mark, { passive: true });
+addEventListener('hashchange', mark);
+mark();
+</script>
+</body>
+</html>
