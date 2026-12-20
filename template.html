@@ -76,6 +76,10 @@ pre i{font-style:normal;color:var(--code-sub)}
 const live = document.querySelector('.live');
 const codeOf = id => document.querySelector('#' + id + ' code');
 
+// コピーしたコードの先頭に付ける出典。手元で開いたときも公開先の URL にする
+const SITE = 'https://kyopro-lib.iise2xqyz.com/';
+const credit = id => `// 出典: ${SITE}#${id}\n`;
+
 // 必要なコードを先に並べる
 function withNeeds(id, seen = []) {
   for (const n of document.getElementById(id).dataset.need.split(' ').filter(Boolean)) withNeeds(n, seen);
@@ -104,12 +108,25 @@ document.addEventListener('click', async ev => {
   if (!btn) return;
   const id = btn.closest('section').id;
   const ids = btn.dataset.copy === 'all' ? withNeeds(id) : [id];
-  const ok = await writeClipboard(ids.map(i => codeOf(i).textContent).join('\n\n') + '\n');
+  const ok = await writeClipboard(ids.map(i => credit(i) + codeOf(i).textContent).join('\n\n') + '\n');
   btn.dataset.label ??= btn.textContent;
   btn.textContent = live.textContent = ok ? 'コピーしました' : 'コピーできません';
   if (!ok) getSelection().selectAllChildren(codeOf(id)); // 手でコピーできるように選んでおく
   clearTimeout(btn.timer);
   btn.timer = setTimeout(() => { btn.textContent = btn.dataset.label; live.textContent = ''; }, 1500);
+});
+
+// コードを手で選んでコピーしたときも、2行以上なら出典を付ける
+document.addEventListener('copy', ev => {
+  if (ev.target.closest?.('textarea')) return; // writeClipboard の予備の方法
+  const sel = getSelection();
+  if (!sel.rangeCount) return;
+  const node = sel.getRangeAt(0).commonAncestorContainer;
+  const pre = (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('pre');
+  const text = sel.toString();
+  if (!pre?.querySelector('code') || !text.trim().includes('\n')) return; // 「使い方」には付けない
+  ev.clipboardData.setData('text/plain', credit(pre.closest('section').id) + text);
+  ev.preventDefault();
 });
 
 // いま見ているところを一覧に示す

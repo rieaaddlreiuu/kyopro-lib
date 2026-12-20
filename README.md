@@ -2,7 +2,7 @@
 
 **https://kyopro-lib.iise2xqyz.com**
 
-競技プログラミングで使い回している C++（C++20）の class や関数を、ボタンでコピーできるページです。
+競技プログラミングで使い回している C++（C++20）の class や関数を、ボタンでコピーできるページです。コピーすると、先頭に出典の URL がコメントで入ります。
 
 `public/index.html` は、`snippets/` のコードと `template.html` から `build.py` で作っています。直接は直しません。
 
